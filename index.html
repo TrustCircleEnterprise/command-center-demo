@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<!-- Demo/template: contains NO personal data. Safe to share publicly. -->
+<title>Command Center — Live Demo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0A0D13;--panel:#121826;--panel-2:#19223450;--line:rgba(255,255,255,0.08);
+    --line-bright:rgba(52,225,208,0.30);--text:#EAEEF6;--muted:#8B95A9;
+    --cyan:#34E1D0;--gold:#F4B740;--cyan-dim:rgba(52,225,208,0.10);--gold-dim:rgba(244,183,64,0.10);
+    --display:'Space Grotesk',sans-serif;--body:'Inter',sans-serif;--mono:'JetBrains Mono',monospace;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:var(--bg);color:var(--text);font-family:var(--body);-webkit-font-smoothing:antialiased}
+  body::before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;
+    background:radial-gradient(680px 420px at 82% -8%,rgba(52,225,208,0.10),transparent 70%),
+               radial-gradient(620px 480px at 5% 10%,rgba(244,183,64,0.06),transparent 70%)}
+  a{color:inherit;text-decoration:none}
+
+  /* DEMO BANNER */
+  .demo-bar{position:relative;z-index:5;background:linear-gradient(90deg,var(--cyan-dim),var(--gold-dim));
+    border-bottom:1px solid var(--line-bright);padding:9px 18px;text-align:center;
+    font-family:var(--mono);font-size:12.5px;color:var(--text)}
+  .demo-bar b{color:var(--cyan)}
+  .demo-bar a{color:var(--gold);text-decoration:underline;text-underline-offset:3px;margin-left:8px}
+
+  .shell{display:grid;grid-template-columns:248px 1fr;min-height:100vh;position:relative;z-index:1}
+  @media(max-width:840px){.shell{grid-template-columns:1fr}}
+
+  /* SIDEBAR */
+  .side{background:#0d121c;border-right:1px solid var(--line);padding:24px 16px}
+  @media(max-width:840px){.side{border-right:none;border-bottom:1px solid var(--line)}}
+  .brand{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+  .brand .pip{width:10px;height:10px;border-radius:50%;background:var(--cyan);box-shadow:0 0 0 4px var(--cyan-dim)}
+  .brand h1{font-family:var(--display);font-weight:700;font-size:17px}
+  .tagline{font-family:var(--mono);font-size:11px;color:var(--muted);margin:0 0 22px 20px}
+  .navlbl{font-family:var(--mono);font-size:10px;letter-spacing:.18em;text-transform:uppercase;
+    color:var(--muted);margin:0 0 10px 8px}
+  .nav-item{display:flex;align-items:center;gap:11px;padding:11px 12px;border-radius:10px;
+    font-size:14px;color:#c5cddb;cursor:pointer;margin-bottom:4px;transition:all .15s;border:1px solid transparent}
+  .nav-item:hover{background:var(--panel)}
+  .nav-item.active{background:var(--cyan-dim);border-color:var(--line-bright);color:var(--text)}
+  .nav-item .e{font-size:16px}
+  .nav-item .mini-check{margin-left:auto;font-family:var(--mono);font-size:10px;color:var(--muted)}
+  .nav-item.active .mini-check{color:var(--cyan)}
+
+  /* MAIN */
+  .main{padding:30px 34px 60px}
+  @media(max-width:840px){.main{padding:24px 18px 50px}}
+  .toprow{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:16px;margin-bottom:26px}
+  .toprow h2{font-family:var(--display);font-weight:700;font-size:26px;letter-spacing:-0.01em}
+  .toprow .sub{font-size:13.5px;color:var(--muted);margin-top:3px}
+  .scorepods{display:flex;gap:12px}
+  .pod{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:11px 16px;text-align:center;min-width:88px}
+  .pod .v{font-family:var(--display);font-weight:700;font-size:24px;line-height:1}
+  .pod .v.gold{color:var(--gold)}.pod .v.cyan{color:var(--cyan)}
+  .pod .l{font-family:var(--mono);font-size:9.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.1em;margin-top:6px}
+
+  .panel-title{font-family:var(--display);font-weight:600;font-size:15px;margin-bottom:14px;display:flex;align-items:center;gap:9px}
+  .panel-title .e{font-size:18px}
+
+  .grid{display:grid;grid-template-columns:1.6fr 1fr;gap:18px;align-items:start}
+  @media(max-width:920px){.grid{grid-template-columns:1fr}}
+
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:22px}
+  .task{display:flex;align-items:center;gap:13px;padding:13px 14px;border-radius:11px;
+    background:var(--panel-2);border:1px solid var(--line);margin-bottom:9px;cursor:pointer;transition:all .15s}
+  .task:hover{border-color:var(--line-bright)}
+  .task .box{width:21px;height:21px;border-radius:6px;border:2px solid var(--muted);flex-shrink:0;
+    display:flex;align-items:center;justify-content:center;font-size:12px;color:var(--bg);transition:all .15s}
+  .task .txt{font-size:14px;color:#c5cddb;transition:all .15s}
+  .task .pts{margin-left:auto;font-family:var(--mono);font-size:11px;color:var(--gold)}
+  .task.done .box{background:var(--cyan);border-color:var(--cyan)}
+  .task.done .txt{color:var(--muted);text-decoration:line-through}
+
+  .wins .win{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line);
+    font-size:13px;color:#c5cddb;font-family:var(--mono);animation:slidein .3s ease}
+  .wins .win:last-child{border-bottom:none}
+  .wins .win .star{color:var(--gold)}
+  @keyframes slidein{from{opacity:0;transform:translateX(-8px)}to{opacity:1;transform:none}}
+  .wins .empty{font-size:13px;color:var(--muted);padding:8px 0}
+
+  .roadmap{margin-top:18px}
+  .phase{display:flex;gap:14px;padding:14px 0;border-bottom:1px solid var(--line)}
+  .phase:last-child{border-bottom:none}
+  .phase .dot{width:11px;height:11px;border-radius:50%;background:var(--panel-2);border:2px solid var(--muted);
+    flex-shrink:0;margin-top:4px}
+  .phase.now .dot{background:var(--cyan);border-color:var(--cyan);box-shadow:0 0 0 4px var(--cyan-dim)}
+  .phase .ph-t{font-family:var(--display);font-weight:600;font-size:14px}
+  .phase .ph-s{font-size:12.5px;color:var(--muted);margin-top:3px}
+  .phase .ph-when{font-family:var(--mono);font-size:10px;color:var(--cyan);margin-top:5px}
+
+  .cta-foot{margin-top:34px;background:linear-gradient(160deg,#141d2c,#0c111a);border:1px solid var(--line-bright);
+    border-radius:16px;padding:26px;text-align:center}
+  .cta-foot h3{font-family:var(--display);font-weight:700;font-size:20px;margin-bottom:8px}
+  .cta-foot p{color:var(--muted);font-size:14px;margin-bottom:18px}
+  .btn{font-family:var(--display);font-weight:600;font-size:15px;padding:13px 26px;border-radius:10px;
+    background:var(--cyan);color:#06251F;display:inline-block;transition:transform .2s}
+  .btn:hover{transform:translateY(-2px)}
+  :focus-visible{outline:2px solid var(--cyan);outline-offset:3px}
+</style>
+</head>
+<body>
+
+<div class="demo-bar">
+  <b>LIVE DEMO</b> — sample data only. Yours is built around <i>your</i> goals.
+  <!-- point this back to your sales page -->
+  <a href="../command-center-studio/">Build mine →</a>
+</div>
+
+<div class="shell">
+  <!-- SIDEBAR -->
+  <aside class="side">
+    <div class="brand"><span class="pip"></span><h1>Jordan's HQ</h1></div>
+    <p class="tagline">Progress Over Perfection</p>
+    <p class="navlbl">Goal Pillars</p>
+    <div id="nav"></div>
+  </aside>
+
+  <!-- MAIN -->
+  <main class="main">
+    <div class="toprow">
+      <div>
+        <h2 id="pillarName">Fitness</h2>
+        <div class="sub" id="pillarSub">Today's checklist · stack your wins</div>
+      </div>
+      <div class="scorepods">
+        <div class="pod"><div class="v gold" id="streak">12</div><div class="l">Streak</div></div>
+        <div class="pod"><div class="v cyan" id="score">0</div><div class="l">Score</div></div>
+      </div>
+    </div>
+
+    <div class="grid">
+      <div>
+        <div class="card">
+          <div class="panel-title"><span class="e" id="pillarEmoji">💪</span>Daily Command Center</div>
+          <div id="tasks"></div>
+        </div>
+        <div class="card roadmap" style="margin-top:18px">
+          <div class="panel-title">🗺️ Roadmap</div>
+          <div id="phases"></div>
+        </div>
+      </div>
+
+      <div class="card wins">
+        <div class="panel-title">🏆 Today's Wins</div>
+        <div id="wins"><div class="empty">Complete tasks to stack wins.</div></div>
+      </div>
+    </div>
+
+    <div class="cta-foot">
+      <h3>This could be your every morning.</h3>
+      <p>One screen, built around your exact goals. Track daily, stack wins, stay unstoppable.</p>
+      <!-- point this back to your sales page / booking link -->
+      <a class="btn" href="../command-center-studio/">Build my command center →</a>
+    </div>
+  </main>
+</div>
+
+<script>
+  // ---- SAMPLE DATA (no real personal info) ----
+  const PILLARS = {
+    fitness:{name:"Fitness",emoji:"💪",sub:"Build the non-negotiable habit",
+      tasks:[["Train 45 min",10],["Hit protein target",10],["10k steps",5],["Sleep 7+ hrs",5]],
+      phases:[["Daily habit","Train every day, log every session","Now",true],
+              ["Strength base","Add progressive overload","Month 2",false],
+              ["Race / event","Sign up & train toward it","Month 4",false]]},
+    business:{name:"Business",emoji:"🚀",sub:"Move the needle daily",
+      tasks:[["3 outreach messages",10],["Follow up with leads",10],["Ship one deliverable",15]],
+      phases:[["Find clients","Daily outreach, fill the pipeline","Now",true],
+              ["Systemize","Document & automate delivery","Month 2",false],
+              ["Scale","Raise prices, add capacity","Month 6",false]]},
+    finances:{name:"Finances",emoji:"💰",sub:"Pay down, build up",
+      tasks:[["Log today's spend",5],["No-spend check-in",5],["Move $ to savings",10]],
+      phases:[["Stabilize","Track every dollar, kill high-interest debt","Now",true],
+              ["Build buffer","3 months of expenses saved","Month 3",false],
+              ["Invest","Auto-invest monthly, turn on DRIP","Month 6",false]]},
+    learning:{name:"Learning",emoji:"📚",sub:"A little every day compounds",
+      tasks:[["20 min focused study",10],["Review yesterday",5],["Practice out loud",10]],
+      phases:[["Foundations","Daily reps, build the basics","Now",true],
+              ["Apply it","Use it in a real conversation","Month 2",false],
+              ["Fluency push","Native content, think in it","Month 5",false]]},
+    mindset:{name:"Mindset",emoji:"🧠",sub:"Show up for yourself first",
+      tasks:[["10 min journal",5],["Gratitude — 3 things",5],["Read 10 pages",5]],
+      phases:[["Daily reset","Journal & reflect every morning","Now",true],
+              ["Deeper work","Weekly review & goal check","Month 2",false]]}
+  };
+
+  let score=0, current="fitness";
+  const state={}; // tracks checked tasks per pillar
+  Object.keys(PILLARS).forEach(k=>state[k]=new Set());
+  const wins=[];
+
+  const nav=document.getElementById('nav');
+  Object.entries(PILLARS).forEach(([key,p])=>{
+    const d=document.createElement('div');
+    d.className='nav-item'+(key===current?' active':'');
+    d.dataset.key=key;
+    d.innerHTML=`<span class="e">${p.emoji}</span>${p.name}<span class="mini-check">0/${p.tasks.length}</span>`;
+    d.onclick=()=>select(key);
+    nav.appendChild(d);
+  });
+
+  function navCounts(){
+    document.querySelectorAll('.nav-item').forEach(n=>{
+      const k=n.dataset.key;
+      n.querySelector('.mini-check').textContent=`${state[k].size}/${PILLARS[k].tasks.length}`;
+    });
+  }
+
+  function renderWins(){
+    const el=document.getElementById('wins');
+    if(!wins.length){el.innerHTML='<div class="empty">Complete tasks to stack wins.</div>';return;}
+    el.innerHTML=wins.slice().reverse().map(w=>`<div class="win"><span class="star">★</span>${w}</div>`).join('');
+  }
+
+  function select(key){
+    current=key;
+    document.querySelectorAll('.nav-item').forEach(n=>n.classList.toggle('active',n.dataset.key===key));
+    const p=PILLARS[key];
+    document.getElementById('pillarName').textContent=p.name;
+    document.getElementById('pillarSub').textContent=p.sub;
+    document.getElementById('pillarEmoji').textContent=p.emoji;
+
+    const tc=document.getElementById('tasks');
+    tc.innerHTML='';
+    p.tasks.forEach((t,i)=>{
+      const checked=state[key].has(i);
+      const row=document.createElement('div');
+      row.className='task'+(checked?' done':'');
+      row.innerHTML=`<span class="box">${checked?'✓':''}</span><span class="txt">${t[0]}</span><span class="pts">+${t[1]}</span>`;
+      row.onclick=()=>toggle(key,i,t,row);
+      tc.appendChild(row);
+    });
+
+    const pc=document.getElementById('phases');
+    pc.innerHTML=p.phases.map(ph=>`
+      <div class="phase ${ph[3]?'now':''}">
+        <span class="dot"></span>
+        <div><div class="ph-t">${ph[0]}</div><div class="ph-s">${ph[1]}</div><div class="ph-when">${ph[2]}</div></div>
+      </div>`).join('');
+  }
+
+  function toggle(key,i,t,row){
+    const set=state[key];
+    if(set.has(i)){set.delete(i);score-=t[1];row.classList.remove('done');row.querySelector('.box').textContent='';
+      const idx=wins.indexOf(`${PILLARS[key].name}: ${t[0]}`); if(idx>-1)wins.splice(idx,1);
+    }else{set.add(i);score+=t[1];row.classList.add('done');row.querySelector('.box').textContent='✓';
+      wins.push(`${PILLARS[key].name}: ${t[0]}`);}
+    document.getElementById('score').textContent=score;
+    navCounts();renderWins();
+  }
+
+  select(current);
+</script>
+</body>
+</html>
